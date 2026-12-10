@@ -1,0 +1,49 @@
+#sky-game {
+  position: fixed;
+  inset: 0;
+}
+#sky-game canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: auto;
+}
+
+#game-panel {
+  margin: .9rem auto 0;
+  color: #cbd5e1;
+}
+.sky-toolbar, .sky-counters, .sky-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.sky-toolbar { gap: .1rem .7rem; min-height: 2.75rem; }
+.sky-counters {
+  gap: .65rem;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+.sky-counters strong { color: #f1f5f9; font-weight: 550; }
+.sky-controls { gap: .35rem; }
+.sky-controls button {
+  min-height: 2.75rem;
+  padding: .25rem .5rem;
+  border: 0;
+  border-radius: .5rem;
+  color: #bfdbfe;
+  background: transparent;
+  font-size: .83rem;
+}
+.sky-controls button:is(:hover,:focus-visible) { background: #17213a; }
+.sky-result { color: #bfdbfe; font-size: .82rem; }
+.sky-result:empty { display: none; }
+#sky-help {
+  width: fit-content;
+  max-width: 100%;
+  margin: .25rem auto 0;
+  border-radius: .25rem;
+  font-size: .82rem;
+  color: #94a3b8;
+}
