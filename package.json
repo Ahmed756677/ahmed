@@ -1,0 +1,15 @@
+{
+  "name": "ahmed-abdullah-personal-site",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node scripts/serve.js --source --port=4174",
+    "preview": "node scripts/serve.js",
+    "test": "node --test tests/*.test.js",
+    "build": "node scripts/build.js",
+    "test:e2e": "playwright test",
+    "test:performance": "node scripts/measure.js"
+  },
+  "devDependencies": { "@playwright/test": "1.62.1" }
+}

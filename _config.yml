@@ -1,0 +1,18 @@
+# The existing branch-root Pages build serves the public HTML directly.
+exclude:
+  - AGENTS.md
+  - SITE_PLAN.md
+  - README.md
+  - REVIEW.md
+  - .codex/
+  - .github/
+  - scripts/
+  - tests/
+  - artifacts/
+  - dist/
+  - node_modules/
+  - test-results/
+  - playwright-report/
+  - package.json
+  - package-lock.json
+  - playwright.config.js
