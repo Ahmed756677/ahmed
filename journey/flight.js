@@ -80,7 +80,7 @@ function navigate(f) {
     : f.speed > 14 ? 'fast' : 'ready';
 }
 
-export function createFlight(offset = 0) {
+export function createFlight(offset = 0, { airborne = false } = {}) {
   const start = route[0], first = route[1];
   const heading = Math.atan2(first.x - start.x, first.s - start.s);
   const x = start.x + clamp(offset, -6, 6) * Math.cos(heading);
@@ -90,6 +90,13 @@ export function createFlight(offset = 0) {
     pitch: 0, bank: 0, speed: 0, climb: 0, boost: false, brake: false, assist: false,
     target: 1, view: 0, lookX: 0, lookY: 0, lookDelay: 0
   };
+  // A visit from space joins the route in the air. The overlook still has
+  // its own on-deck takeoff and always starts before the first beacon.
+  if (airborne) {
+    f.phase = 'flying';
+    f.y = first.y;
+    f.speed = 9;
+  }
   navigate(f);
   return f;
 }

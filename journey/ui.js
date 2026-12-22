@@ -1,4 +1,4 @@
-import { arabic, text, formatNumber } from './language.js';
+import { arabic, text, formatNumber, worldLabel } from './language.js';
 import { route } from './flight.js';
 
 const drawings = {
@@ -357,6 +357,7 @@ export function createUI(places, actions) {
   }
   function setMode(air) {
     releaseControls();
+    document.getElementById('world').setAttribute('aria-label', worldLabel(air));
     hud.classList.toggle('in-flight',air);
     for (const id of ['flight-tools','instruments','air-guide','air-map']) byId(id).hidden = !air;
     for (const selector of ['.atlas-spread','.atlas-air-link','.trail-follow','.key-guide','#journey-stars']) hud.querySelector(selector).hidden = air;

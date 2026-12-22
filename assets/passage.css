@@ -1,4 +1,4 @@
-/* The same star ends the sky animation and opens the oasis. */
+/* Carry the last painted sky across the document change. */
 #sky-passage {
   position: fixed;
   inset: 0;
@@ -7,44 +7,48 @@
   z-index: 20;
   touch-action: none;
 }
-.leaving-profile #card { animation: depart .64s cubic-bezier(.25,.55,.36,1) both; }
-@keyframes depart {
-  to { opacity: 0; transform: scale(.88) translateY(3%); filter: blur(6px); }
+
+html[data-arrival],
+html[data-arrival] body,
+html[data-arrival] #loading {
+  background: linear-gradient(to bottom, #142b4b 0%, #385573 56%, #293e5f 100%);
+}
+html[data-arrival] body { min-height: 100vh; min-height: 100dvh; }
+html[data-arrival] #loading > :is(svg, strong) { display: none; }
+html[data-arrival] #load-state {
+  visibility: hidden;
+  opacity: 0;
+  margin-inline: 1rem;
+  animation: arrival-status .35s ease-out 2.5s forwards;
+}
+html[data-arrival] #loading.awake #load-state { animation-play-state: paused; }
+html[data-arrival] #loading:has(#load-state a) { opacity: 1; transition: none; }
+html[data-arrival] #load-state:has(a) {
+  visibility: visible;
+  opacity: 1;
+  animation: none;
+}
+@keyframes arrival-status {
+  from { visibility: visible; opacity: 0; }
+  to { visibility: visible; opacity: 1; }
 }
 
-html[data-arrival] #loading {
-  background: #071426;
-  transition: opacity .78s ease-in-out;
+@media (prefers-reduced-motion: no-preference) {
+  .leaving-profile #card { animation: profile-depart 1.05s cubic-bezier(.32, 0, .5, 1) both; }
+  html[data-arrival] #loading { transition: opacity 1.1s cubic-bezier(.36, 0, .32, 1); }
+  html[data-arrival]:has(#loading.awake) #hud:not([hidden]) {
+    animation: flight-hud-arrive .9s ease-out .15s backwards;
+  }
 }
-html[data-arrival] #loading > :is(svg, strong) { display: none; }
-html[data-arrival] #loading::before,
-html[data-arrival] #loading::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+@keyframes profile-depart {
+  to { opacity: 0; transform: scale(.95) translateY(.18rem); }
 }
-html[data-arrival] #loading::before {
-  width: 72px;
-  height: 72px;
-  background: radial-gradient(circle, #ffe3aa69 0%, #df9d4e24 28%, transparent 67%);
+@keyframes flight-hud-arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-html[data-arrival] #loading::after {
-  width: 20px;
-  height: 28px;
-  background: #f7d69b;
-  clip-path: polygon(50% 0,57% 39%,84% 25%,64% 45%,100% 50%,64% 55%,84% 75%,57% 61%,50% 100%,43% 61%,16% 75%,36% 55%,0 50%,36% 45%,16% 25%,43% 39%);
-}
-html[data-arrival] #load-state {
-  position: absolute;
-  inset: calc(50% + 35px) 1rem auto;
-  animation: reveal .5s 1.15s both;
-}
-html[data-arrival] #load-state:has(a) { animation: none; }
-html[data-arrival] #hud:not([hidden]) { animation: reveal .8s .48s backwards; }
-@keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
   html[data-arrival] #loading { transition: none; }
-  html[data-arrival] #hud:not([hidden]), html[data-arrival] #load-state, .leaving-profile #card { animation: none; }
+  html[data-arrival] #load-state { animation-duration: 0s; }
 }

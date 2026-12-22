@@ -1,5 +1,5 @@
 import { route, groundHeight, wrapAngle, clamp, gateRadius, gateHeight, landingRadius } from './flight.js';
-import { randomSeed } from './places.js';
+import { randomSeed, smooth } from './places.js';
 
 const tau = Math.PI * 2;
 const landmarks = ['village','palm','fort','pine','tower','wave','tower','arch',
@@ -120,10 +120,11 @@ export function createPaperFlight(sprite) {
       clusters.push({x,s,y:Math.max(0,y),type:types[j%types.length],scale:.47+random()*.33});
     }
   }
-  return function draw(c, width, height, f, reduced) {
+  return function draw(c, width, height, f, reduced, arrival = 0) {
     c.save();
-    const angle = f.heading+f.lookX, lens = Math.min(height*.8,width*1.16)*[1,1.25,.76][f.view];
-    const h = height*(.37 + .21*f.pitch - f.lookY*.24 - (f.view===2?.08:0));
+    const approach = reduced ? 0 : smooth(0, 1, arrival);
+    const angle = f.heading+f.lookX+.22*approach, lens = Math.min(height*.8,width*1.16)*[1,1.25,.76][f.view];
+    const h = height*(.37 + .21*f.pitch - f.lookY*.24 - (f.view===2?.08:0) - .34*approach);
     const shade = c.createLinearGradient(0,0,0,Math.max(1,h));
     shade.addColorStop(0,'#090f29'); shade.addColorStop(.6,'#203b62'); shade.addColorStop(1,'#637b99');
     c.fillStyle = shade; c.fillRect(0,0,width,height);
@@ -141,8 +142,8 @@ export function createPaperFlight(sprite) {
       c.arc(x+r*.4,y-r*.32,r*.93,Math.PI*.87,Math.PI*1.47,true);
       c.fill();
     }
-    const cameraHeight = f.y + [5,3,12][f.view];
-    const back = 11;
+    const cameraHeight = f.y + [5,3,12][f.view] + 64*approach;
+    const back = 11 + 36*approach;
     a.setTransform(1,0,0,1,0,0);
     a.fillStyle='#3d3b52'; a.fillRect(0,0,840,480);
     a.translate(420,480-back);
@@ -186,8 +187,8 @@ export function createPaperFlight(sprite) {
       c.lineTo(0,17); c.lineTo(-4,4); c.lineTo(-15,0); c.lineTo(-4,-4); c.fill();
       c.restore();
     }
-    c.translate(width*.5,height*.63);
-    const scale=Math.min(width/324,height/505)*[1,1.29,.72][f.view];
+    c.translate(width*.5,height*(.63-.11*approach));
+    const scale=Math.min(width/324,height/505)*[1,1.29,.72][f.view]*Math.pow(.18,approach);
     c.scale(scale,scale);
     drawGlider(c,f,reduced);
     c.restore();

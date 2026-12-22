@@ -30,9 +30,25 @@ test('the 15-second entry continues during a star round and stays off on return'
   await expect(page.locator('.journey-entry')).toHaveAttribute('data-counting','true');
   await expect(count).toHaveText(/^[1-3]$/);
   await expect(page.locator('#sky-game[data-active]')).toHaveCount(1);
-  if (!phone) await expect(page.locator('#sky-passage')).toBeVisible({timeout:4500});
-  await expect(page).toHaveURL(profile+'journey/',{timeout:9500});
-  await expect(page.locator('#hud')).toBeVisible();
+  if (!phone) {
+    await expect(page.locator('#sky-passage')).toBeVisible({timeout:4500});
+    await page.clock.fastForward(2500);
+    await expect(page.locator('#sky-passage')).toBeVisible();
+  }
+  await expect(page).toHaveURL(profile+'journey/#flight',{timeout:9500});
+  await expect(page.locator('#hud.in-flight')).toBeVisible();
+  await expect(page.locator('#journey-sky')).toHaveValue('night');
+  await expect(page.locator('#journey-run')).toBeHidden();
+  await expect(page.locator('#journey-approach')).toBeHidden();
+  if (phone) {
+    const assist=page.locator('#journey-assist');
+    await assist.tap();
+    await expect(assist).toHaveAttribute('aria-pressed','true');
+  } else {
+    await page.keyboard.down('Shift');
+    await expect(page.locator('#journey-boost')).toHaveAttribute('aria-pressed','true');
+    await page.keyboard.up('Shift');
+  }
   if (phone) await page.locator('.hud-icon[href="../#profile"]').tap();
   else await page.goBack();
   await expect(page).toHaveURL(profile);

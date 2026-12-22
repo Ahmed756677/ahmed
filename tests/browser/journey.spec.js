@@ -25,8 +25,8 @@ test('Suhail selects the browser language and offers eight destinations without 
     }
   }, phone);
   const root = phone ? 'http://127.0.0.1:4192/review/' : '/';
-  await page.goto(root);
-  await page.getByRole('link', { name: 'Enter Suhail now' }).click();
+  // Only an explicit ground destination should open on the camel.
+  await page.goto(root+'journey/#ahsa');
   await expect(page.locator('#journey-place')).toHaveText(phone ? 'الأحساء' : 'Al Ahsa', { timeout: hosted ? 40000 : 15000 });
   await expect(page.locator('html')).toHaveAttribute('lang', phone ? 'ar' : 'en');
   await expect(page.locator('html')).toHaveAttribute('dir', phone ? 'rtl' : 'ltr');
@@ -94,8 +94,9 @@ test('Asir launches a playable night flight and a manual Al Ahsa landing', async
       view.on('pageerror', e => errors.push(e.message));
       try {
         await view.setViewportSize({width:800,height:450});
-        await view.goto('/journey/#flight');
+        await view.goto('/journey/');
         await expect(view.locator('#hud.in-flight')).toBeVisible({timeout:40000});
+        await expect(view).toHaveURL(/\/journey\/#flight$/);
         await expect(view.locator('#loading')).toBeHidden({timeout:20000});
         await expect(view.locator('#journey-renderer')).toHaveText(/^(WebGPU|WebGL 2)$/);
         await expect(view.locator('#journey-sky')).toHaveValue('night');

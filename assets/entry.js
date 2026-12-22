@@ -10,7 +10,7 @@ export function initEntry() {
   const icon = toggle.querySelector('path');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const duration = 15000;
-  const flightTime = 2100;
+  const flightTime = 4400;
   let remaining = duration, started, timer = 0, animation = 0;
   let stage = 'idle', surface, paint, preloaded = false;
   const entry = new URL(link.href);
@@ -66,7 +66,7 @@ export function initEntry() {
     if (preloaded || navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || '')) return;
     preloaded = true;
     // A same-origin hint only. No game code or audio runs on the profile.
-    for (const file of ['', 'game.js', 'ui.css', 'vendor/three.js']) {
+    for (const file of ['', 'game.js?v=flight', 'ui.css', 'world.js', 'air.js', 'vendor/three.js']) {
       const hint = document.createElement('link');
       hint.rel = 'prefetch';
       hint.href = new URL(file, link.href).href;
@@ -92,6 +92,7 @@ export function initEntry() {
     remaining = 0;
     updateClock();
     if (motion.matches) return navigate();
+    warmUp();
     surface = document.createElement('canvas');
     surface.id = 'sky-passage';
     surface.setAttribute('aria-hidden','true');
@@ -107,8 +108,8 @@ export function initEntry() {
         try { draw(part); } catch { draw = null; }
       }
       if (!draw) {
-        surface.style.background = '#071426';
-        surface.style.opacity = Math.min(1, part * 1.4);
+        surface.style.background = 'linear-gradient(#142b4b, #385573 56%, #293e5f)';
+        surface.style.opacity = part * part * (3 - 2 * part);
       }
       if (part < 1) animation = requestAnimationFrame(frame);
       else navigate();
@@ -167,7 +168,7 @@ export function initEntry() {
 
   window.addEventListener('pagehide', stay);
   window.addEventListener('pageshow', event => { if (event.persisted) returnToProfile(); });
-  if (!motion.matches) import('./sky-passage.js').then(module => { paint = module.paintPassage; }).catch(() => {});
+  if (!motion.matches) import('./sky-passage.js?v=flight').then(module => { paint = module.paintPassage; }).catch(() => {});
 
   // The game home link and browser Back both leave the profile open.
   const returned = location.hash === '#profile' || history.state?.leftForSuhail ||
