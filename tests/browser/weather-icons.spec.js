@@ -9,6 +9,8 @@ test('the linked weather icon follows daylight and disappears with an expired re
   const trace = await controlProviders(context, responses);
   await page.clock.install({ time: start });
   await page.goto('/');
+  // This test intentionally remains on the profile for more than an hour.
+  await page.getByRole('button', { name: 'Pause countdown' }).click();
   const credit = page.locator('#weather-credit');
   const icon = credit.locator('#weather-icon');
   const line = icon.locator('path');

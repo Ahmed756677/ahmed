@@ -1,12 +1,21 @@
 import { test, expect } from '@playwright/test';
 import { controlProviders } from './providers.js';
 
+// Hosted Linux runners draw WebGL on the CPU. Keep the 3D ground controls
+// active there, but avoid continuously redrawing while the camera is idle.
+const hosted = process.env.GITHUB_ACTIONS === 'true';
+
 test('Suhail selects the browser language and offers eight destinations without a dismount option', async ({ page, context }, info) => {
   const traffic = await controlProviders(context);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   // Exercise the illustrated route as well as 3D, even on a GPU-equipped host.
   const phone = info.project.name === 'phone';
+  if (hosted && !phone) {
+    test.setTimeout(125000);
+    await page.setViewportSize({width:960,height:600});
+    await page.emulateMedia({reducedMotion:'reduce'});
+  }
   await page.addInitScript(phone => {
     if (phone) {
       Object.defineProperty(navigator, 'gpu', { value: undefined });
@@ -18,7 +27,7 @@ test('Suhail selects the browser language and offers eight destinations without 
   const root = phone ? 'http://127.0.0.1:4192/review/' : '/';
   await page.goto(root);
   await page.getByRole('link', { name: 'Enter Suhail now' }).click();
-  await expect(page.locator('#journey-place')).toHaveText(phone ? 'الأحساء' : 'Al Ahsa', { timeout: 15000 });
+  await expect(page.locator('#journey-place')).toHaveText(phone ? 'الأحساء' : 'Al Ahsa', { timeout: hosted ? 40000 : 15000 });
   await expect(page.locator('html')).toHaveAttribute('lang', phone ? 'ar' : 'en');
   await expect(page.locator('html')).toHaveAttribute('dir', phone ? 'rtl' : 'ltr');
   await expect(page.locator('#hud')).toBeVisible();
@@ -68,7 +77,7 @@ test('Suhail selects the browser language and offers eight destinations without 
 });
 
 test('Asir launches a playable night flight and a manual Al Ahsa landing', async ({page,context},info) => {
-  test.setTimeout(85000);
+  test.setTimeout(hosted ? 130000 : 85000);
   const phone = info.project.name === 'phone';
   const traffic = await controlProviders(context);
   const errors = [];
@@ -76,24 +85,44 @@ test('Asir launches a playable night flight and a manual Al Ahsa landing', async
   page.on('console',m => {
     if (/Switching renderer|Renderer initialization failed/.test(m.text())) errors.push(m.text());
   });
-  await page.addInitScript(phone=>{
+  // An accelerated trip needs hundreds of frames. On hosted CPU graphics,
+  // check the 3D flight separately, then drive the full route on Canvas.
+  // Desktop machines outside Actions drive the entire course in 3D.
+  if (hosted && !phone) {
+    await test.step('Render the 3D falcon and night map before testing the course', async () => {
+      const view = await context.newPage();
+      view.on('pageerror', e => errors.push(e.message));
+      try {
+        await view.setViewportSize({width:800,height:450});
+        await view.goto('/journey/#flight');
+        await expect(view.locator('#hud.in-flight')).toBeVisible({timeout:40000});
+        await expect(view.locator('#loading')).toBeHidden({timeout:20000});
+        await expect(view.locator('#journey-renderer')).toHaveText(/^(WebGPU|WebGL 2)$/);
+        await expect(view.locator('#journey-sky')).toHaveValue('night');
+        await view.screenshot({path:'artifacts/preview/flight-3d.jpg',quality:85});
+      } finally { await view.close(); }
+    });
+  }
+  await page.addInitScript(({phone,hosted})=>{
     // Fast-forward the frame clock only. Input, navigation, collisions, altitude,
     // render backend and the landing command still use the actual built game.
     const frame = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = cb => frame(time => cb(time*8));
     const itinerary = ['ahsa','eastern','najd','hail','alula','jeddah','sea'];
-    if (phone) {
+    if (phone || hosted) {
       Object.defineProperty(navigator,'gpu',{value:undefined});
       Object.defineProperty(window,'WebGL2RenderingContext',{value:undefined});
+    }
+    if (phone) {
       itinerary.splice(1,1);
       itinerary.push('asir');
     } else Object.defineProperty(navigator,'languages',{value:['en-GB']});
     localStorage.setItem('suhail.stars.v2',JSON.stringify(itinerary));
-  },phone);
+  },{phone,hosted});
   await page.goto('/journey/#asir');
   await expect(page.locator('#loading')).toBeHidden({timeout:15000});
   const renderer = page.locator('#journey-renderer');
-  await expect(renderer).toHaveText(phone ? 'رسم ثنائي الأبعاد' : /^(WebGPU|WebGL 2)$/);
+  await expect(renderer).toHaveText(phone ? 'رسم ثنائي الأبعاد' : hosted ? 'Canvas 2D' : /^(WebGPU|WebGL 2)$/);
   const originalRenderer = await renderer.textContent();
   const sky = page.locator('#journey-sky');
   await page.locator('#journey-settings').click();
