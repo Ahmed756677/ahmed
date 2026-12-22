@@ -5,8 +5,16 @@ const address = 'Finance@AhmedAbdullah.sa';
 const signature = 'You do not believe what you see you see what you believe.';
 const previousIdentity = /ahmed\s*abdullah|\borion\b/i;
 
-async function expectNoPublishedName(page) {
-  await expect(page.locator('body')).not.toContainText(previousIdentity, { useInnerText: true });
+async function expectIdentityScope(page, profile = false) {
+  const owner = page.locator('#owner-name');
+  if (profile) {
+    await expect(owner).toHaveText('Ahmed Abdullah');
+    await expect(owner).toBeVisible();
+    expect((await page.locator('body').innerText()).replace('Ahmed Abdullah', '')).not.toMatch(previousIdentity);
+  } else {
+    await expect(owner).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText(previousIdentity, { useInnerText: true });
+  }
   await expect(page).not.toHaveTitle(previousIdentity);
   // The canonical URL, share-image URL and mailto destination still use the domain.
   const labels = await page.locator('[aria-label], [alt], [title]').evaluateAll(nodes =>
@@ -40,7 +48,7 @@ test('English profile, independent contact and copy, automatic city, matching ti
   await page.goto('/');
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(signature);
-  await expectNoPublishedName(page);
+  await expectIdentityScope(page, true);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://ahmedabdullah.sa/assets/constellation-card.png?v=2');
@@ -154,7 +162,7 @@ test('an old shared link recovers to the profile at root and under a subpath', a
     const response = await page.goto(base + 'quotes/?q=emerson-trust-thyself');
     expect(response.status()).toBe(404);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
-    await expectNoPublishedName(page);
+    await expectIdentityScope(page);
     await page.getByRole('main').getByRole('link').click();
     await expect(page).toHaveURL(base);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(signature);
@@ -180,6 +188,6 @@ test('the personal profile and contact link render with JavaScript disabled', as
     await expect(page.locator('#game-panel')).toBeHidden();
     await expect(page.locator('noscript .game-fallback')).toBeVisible();
     await expect(page.locator('body')).toContainText('Enable JavaScript to play the star game.', { useInnerText: true });
-    await expectNoPublishedName(page);
+    await expectIdentityScope(page, true);
   } finally { await context.close(); }
 });

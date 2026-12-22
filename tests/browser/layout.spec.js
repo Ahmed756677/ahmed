@@ -6,7 +6,7 @@ import { publicFiles } from '../../scripts/public-files.js';
 async function expectCenteredCard(page) {
   const card = page.locator('#card');
   await expect(card).toHaveCount(1);
-  const elements = ['h1', '#local-conditions', '#contactBtn', '#copyBtn', '#sky-help'];
+  const elements = ['.journey-entry', '#owner-name', '.status-badge', 'h1', '#local-conditions', '#contactBtn', '#copyBtn', '#sky-help'];
   for (const selector of elements) await expect(card.locator(selector)).toBeVisible();
 
   const geometry = await card.evaluate((node, selectors) => {
@@ -66,7 +66,7 @@ test('portrait, landscape, tablet and narrow phone reflow; keyboard entry and sc
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
-  for (const selector of ['#weather-credit', '#contactBtn', '#copyBtn', '#sky-help']) {
+  for (const selector of ['.journey-link', '#countdown-toggle', '#weather-credit', '#contactBtn', '#copyBtn', '#sky-help']) {
     await page.keyboard.press('Tab');
     await expect(page.locator(selector)).toBeFocused();
   }

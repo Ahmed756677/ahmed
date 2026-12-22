@@ -18,7 +18,7 @@ http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     const route = decodeURIComponent(url.pathname);
-    if (route === mount) {
+    if (route === mount || route === mount + '/journey') {
       res.writeHead(301, { Location: route + '/' + url.search }).end();
       return;
     }

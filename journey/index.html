@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#203c3a">
+  <meta name="description" content="Ride through eight landscapes, from the date gardens of Al Ahsa to the highlands of Asir.">
+  <title>Suhail · A journey through Saudi Arabia</title>
+  <link rel="icon" href="../assets/compass.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./ui.css">
+  <script type="module" src="./language.js"></script>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; overflow: hidden; background: #173335; color: #fff2cc; font: 1rem/1.5 'Segoe UI', system-ui, sans-serif }
+    #world { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; outline: none; cursor: grab }
+    #world:active { cursor: grabbing }
+    #world:focus-visible { box-shadow: 0 0 0 3px #ffda91 inset }
+    #loading { position: fixed; inset: 0; z-index: 5; display: grid; place-content: center; text-align: center; background: radial-gradient(ellipse at 50% 108%,#995e3d,#213e41 52%,#132429); transition: opacity .55s ease; pointer-events: none }
+    #loading svg { margin: 0 auto; color: #fcd493 }
+    #loading strong { font: 400 clamp(2.6rem,7vw,5rem) Georgia,serif; margin-top: 1rem; letter-spacing: -.02em }
+    :lang(ar) #loading strong { font-family: 'Traditional Arabic', 'Segoe UI', Tahoma, sans-serif; letter-spacing: normal; line-height: 1.4 }
+    #loading p { font-size: .925rem }
+    #loading[hidden] { display: none }
+    #loading.awake { opacity: 0 }
+    #loading a { color: inherit; pointer-events: auto }
+    @media(prefers-reduced-motion: reduce) { #loading { transition: none } }
+  </style>
+  <link rel="stylesheet" href="../assets/passage.css">
+  <script>
+    if (location.hash === '#arrival') {
+      document.documentElement.setAttribute('data-arrival', '');
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  </script>
+</head>
+<body>
+  <canvas id="world" tabindex="0" role="application" aria-label="Suhail journey. Use W A S D or the arrow keys to move. E to interact. M to open the map."></canvas>
+  <div id="hud" hidden></div>
+  <div id="loading" role="status">
+    <svg aria-hidden="true" width="58" height="58" viewBox="0 0 64 64" fill="none">
+      <circle cx="32" cy="32" r="23" stroke="currentColor" opacity=".45"/>
+      <path d="M32 1 35 27 56 8 37 29 63 32 37 35 56 56 35 37 32 63 29 37 8 56 27 35 1 32 27 29 8 8 29 27Z" fill="currentColor"/>
+    </svg>
+    <strong id="load-title"></strong>
+    <p id="load-state"></p>
+    <noscript>
+      <p lang="ar" dir="rtl">فعّل جافاسكربت لبدء الرحلة. <a href="../">العودة للرئيسية</a></p>
+      <p lang="en">Enable JavaScript to explore. <a href="../">Return home</a></p>
+    </noscript>
+  </div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
