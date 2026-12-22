@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#203c3a">
-  <meta name="description" content="Ride through eight landscapes, from the date gardens of Al Ahsa to the highlands of Asir.">
+  <meta name="description" content="Fly a falcon over Saudi Arabia at night, land in Al Ahsa and explore eight landscapes by camel and boat.">
   <title>Suhail · A journey through Saudi Arabia</title>
   <link rel="icon" href="../assets/compass.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./ui.css">
@@ -25,11 +25,11 @@
     #loading a { color: inherit; pointer-events: auto }
     @media(prefers-reduced-motion: reduce) { #loading { transition: none } }
   </style>
-  <link rel="stylesheet" href="../assets/passage.css">
+  <link rel="stylesheet" href="../assets/passage.css?v=flight">
   <script>
     if (location.hash === '#arrival') {
       document.documentElement.setAttribute('data-arrival', '');
-      history.replaceState(null, '', location.pathname + location.search);
+      history.replaceState(null, '', '#flight');
     }
   </script>
 </head>
@@ -48,6 +48,6 @@
       <p lang="en">Enable JavaScript to explore. <a href="../">Return home</a></p>
     </noscript>
   </div>
-  <script type="module" src="./game.js"></script>
+  <script type="module" src="./game.js?v=flight"></script>
 </body>
 </html>

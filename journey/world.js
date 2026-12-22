@@ -144,15 +144,6 @@ export async function createWorld(canvas, forceWebGL, onLost) {
     const cameraY=Math.max(terrainY(cx,-cz)+.53,y+height+Math.tan(state.pitch)*distance);
     camera.position.set(cx,cameraY,cz);
     forward.set(state.x,y+height,-state.s);
-    if (state.arrival > 0) {
-      // Bring the aerial view down through the centre of the oasis path.
-      // Movement stays live and shortens the approach to the normal camera.
-      const lift = smooth(0,1,state.arrival);
-      camera.position.y += lift * 10.8;
-      camera.position.z += lift * 4.6;
-      forward.y += lift * 1.6;
-      forward.z -= lift * 6;
-    }
     camera.lookAt(forward);
   }
   function render(state) {

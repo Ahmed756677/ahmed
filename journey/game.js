@@ -25,8 +25,9 @@ let stickX = 0, stickY = 0;
 const throttle = { boost:false, brake:false };
 const keys = new Set();
 const near = () => state.distance <= 3.5;
+const startsInAir = () => !location.hash || location.hash === '#flight' || location.hash === '#arrival';
 const destination = () => Math.max(0, places.findIndex(place => '#' + place.id === location.hash));
-arrive(state, location.hash === '#flight' ? stops.asir : destination());
+arrive(state, startsInAir() ? stops.asir : destination());
 placeSky(state);
 
 function releaseInput() {
@@ -68,12 +69,13 @@ function travel(index, terrace=false) {
   }
   show();
 }
-function launch(fromMap = false) {
+function launch(source = 'terrace') {
   if (state.flight) return;
-  state.arrival = 0;
+  const airborne = source === 'entry';
+  if (!airborne) state.arrival = 0;
   releaseInput();
   ui.notify('');
-  if (fromMap) {
+  if (source !== 'terrace') {
     arrive(state, stops.asir);
     state.s = overlookAt;
   }
@@ -81,16 +83,16 @@ function launch(fromMap = false) {
   state.target = null;
   state.flash = state.speed = 0;
   state.moved = true;
-  state.flight = createFlight(state.x);
+  state.flight = createFlight(state.x, { airborne });
   state.night = 1;
   state.sunHeight = -1;
   state.twilight = 0;
   history.replaceState(null, '', '#flight');
   canvas.focus({ preventScroll:true });
-  if (state.sound) soundscape.chime(stops.asir, false);
+  if (!airborne && state.sound) soundscape.chime(stops.asir, false);
   last = 0;
   dirty = true;
-  if (!state.reduced && canvas.animate) {
+  if (!airborne && !state.reduced && canvas.animate) {
     canvas.animate([{opacity:.18}, {opacity:1}], {duration:560, easing:'ease-out'});
   }
   show();
@@ -207,7 +209,7 @@ function recenter() {
   dirty = true;
 }
 const ui = createUI(places, {
-  travel, toggleAuto, toggleSound, interact, camera, assist, fly:() => launch(true),
+  travel, toggleAuto, toggleSound, interact, camera, assist, fly:() => launch('map'),
   returnToTrail() { travel(stops.asir,true); },
   replay() {
     if (state.earned.size !== places.length || state.flight) return;
@@ -265,7 +267,7 @@ document.addEventListener('keyup', event => keys.delete(event.code));
 window.addEventListener('blur', releaseInput);
 window.addEventListener('hashchange', () => {
   if (!running) return;
-  if (location.hash === '#flight') launch(true);
+  if (startsInAir()) launch('entry');
   else travel(destination());
 });
 document.addEventListener('visibilitychange', () => {
@@ -346,7 +348,7 @@ function frame(now) {
     y:held('KeyS','ArrowDown') - held('KeyW','ArrowUp') + stickY,
     fast:state.run || held('ShiftLeft','ShiftRight'), looking:!!look || now < lookUntil,
   };
-  state.idle = !state.arrival && !state.flight && !dirty && !!last && !input.x && !input.y && !state.auto && !state.target &&
+  state.idle = !state.flight && !dirty && !!last && !input.x && !input.y && !state.auto && !state.target &&
     state.speed < .01 && !look && !state.flash && now > lookUntil;
   // Keep input at display cadence. Save battery on a still view, including
   // high refresh rate screens, without treating the idle cap as GPU pressure.
@@ -360,8 +362,9 @@ function frame(now) {
   last = now;
   state.dt = Math.min(.16, state.frameDt);
   if (state.arrival > 0) {
-    const steering = state.auto || input.x || input.y || input.looking || state.target;
-    state.arrival = state.reduced ? 0 : Math.max(0, state.arrival - state.dt * (steering ? 2.25 : .41));
+    // The camera catches up with a flying, fully steerable falcon. No input lock.
+    const steering = input.x || input.y || look?.drag || input.fast || throttle.boost || throttle.brake || keys.has('Space');
+    state.arrival = state.reduced ? 0 : Math.max(0, state.arrival - state.dt * (steering ? .95 : .38));
   }
   if (!state.reduced) state.time += state.dt;
   if (!state.flight) advanceSky(state,state.dt);
@@ -442,7 +445,7 @@ async function start(first) {
         });
       }
       engine.resize();
-      if (!state.flight && location.hash === '#flight') launch(true);
+      if (!state.flight && startsInAir()) launch('entry');
       if (!state.flight) engine.prepare(state.index);
       engine.render(state);
       bindCanvas();
@@ -452,7 +455,7 @@ async function start(first) {
       dirty = false;
       running = true;
       loading.classList.add('awake');
-      setTimeout(() => { if (running && surface === canvas) loading.hidden = true; }, state.reduced ? 0 : state.arrival ? 810 : 600);
+      setTimeout(() => { if (running && surface === canvas) loading.hidden = true; }, state.reduced ? 0 : state.arrival ? 1180 : 600);
       scheduled = requestAnimationFrame(tick);
       return;
     } catch (error) {

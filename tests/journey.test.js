@@ -108,6 +108,22 @@ test('the eight-stop route preserves legacy star identities and reaches both sho
   }
 });
 
+test('an orbital entry gives flight control on the first frame, but the Asir rail keeps its takeoff', () => {
+  assert.equal(createFlight().phase, 'takeoff');
+  const f = createFlight(0, {airborne:true});
+  const start = {...f};
+  assert.equal(f.phase,'flying');
+  assert.equal(f.target,1);
+  assert.equal(f.assist,false);
+  assert.ok(f.clearance >= 12 && f.speed > 0);
+  fly(f,{turn:-1,lift:1,boost:true},1/60);
+  assert.ok(f.boost && f.speed > start.speed && f.bank < 0 && f.y > start.y);
+  assert.equal(f.target,1);
+  fly(f,{brake:true},1/60);
+  assert.ok(f.brake && !f.boost);
+  assert.equal(requestLanding(f),false);
+});
+
 test('free flight responds to turn, climb, boost and brake, without awarding missed rings', () => {
   const f = createFlight();
   const moveFor = (frames, input) => {

@@ -570,7 +570,7 @@ export function createPaper(canvas) {
     c.setTransform(ratio,0,0,ratio,0,0);c.lineJoin='round';c.lineCap='round';
     if (state.flight) {
       renderFlight ??= createPaperFlight(sprite);
-      return renderFlight(c, width, height, state.flight, state.reduced);
+      return renderFlight(c, width, height, state.flight, state.reduced, state.arrival);
     }
     const lo=cameraS-(height*.4+sx*7)/sy,hi=cameraS+(height*.6+sx*7)/sy;
     land(lo,hi);

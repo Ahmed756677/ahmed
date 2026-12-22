@@ -1,6 +1,7 @@
 import * as T from './vendor/three.js';
 import { createFalcon } from './falcon.js';
 import { createAirLand } from './air-land.js';
+import { smooth } from './places.js';
 import { route, groundHeight, clamp, gateRadius, gateHeight, landingRadius } from './flight.js';
 
 const tau = 2 * Math.PI;
@@ -240,16 +241,21 @@ export function createAir(materials) {
     const blend = reduced || !f.time ? 1 : 1 - Math.exp(-state.dt * 6.2);
     zoom += ([1, .72, 1.6][f.view] - zoom) * blend;
     elevation += ([.33, .28, .57][f.view] - elevation) * blend;
-    const distance = Math.max(7.9, fit) * zoom;
-    const azimuth = f.heading + f.lookX - (reduced ? 0 : f.bank * .17);
+    // Close the distance at a near-constant rate of apparent growth. The arc
+    // stays relative to the bird, including if the player banks on first input.
+    const approach = reduced ? 0 : smooth(0, 1, state.arrival);
+    const chase = Math.max(7.9, fit) * zoom;
+    const distance = chase * Math.pow(1 + 46 / chase, approach);
+    const azimuth = f.heading + f.lookX - (reduced ? 0 : f.bank * .17) + .28 * approach;
     const pitch = (reduced ? 0 : f.pitch * .31);
-    const slope = elevation + f.lookY - pitch;
+    const slope = elevation + f.lookY - pitch + 1.35 * approach;
     const x = f.x - distance * Math.sin(azimuth), s = f.s - distance * Math.cos(azimuth);
     const h = Math.max(f.y + distance * slope, groundHeight(x, s) + (f.phase === 'flying' ? 10.5 : 2.8), 2.8);
     camera.position.set(x, h, -s);
-    target.set(f.x, f.y + distance * .19, -f.s);
+    target.set(f.x, f.y + chase * .19, -f.s);
     camera.lookAt(target);
-    if (!reduced) camera.rotateZ(-f.bank * .08);
+    if (!reduced) camera.rotateZ(-f.bank * .08 - .046 * approach);
+    scene.fog.density = .00345 + .0036 * approach;
     sky.position.copy(camera.position);
     guide(f, camera, reduced);
     renderer.render(scene, camera);

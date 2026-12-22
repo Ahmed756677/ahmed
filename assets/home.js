@@ -15,7 +15,7 @@ copy.addEventListener('click', async () => {
 });
 
 // These enhancements start independently so a failure cannot disable contact.
-import('./entry.js').then(({ initEntry }) => initEntry()).catch(() => {
+import('./entry.js?v=flight').then(({ initEntry }) => initEntry()).catch(() => {
   // The regular link still works without the animated entrance.
   document.querySelector('.journey-entry')?.removeAttribute('data-counting');
 });
