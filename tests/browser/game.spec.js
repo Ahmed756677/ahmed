@@ -8,6 +8,8 @@ test.beforeEach(async ({ context }) => {
 async function openSky(page) {
   await page.goto('/');
   await expect(page.locator('#sky-game[data-ready]')).toHaveCount(1);
+  // Long rounds opt out explicitly. Merely playing leaves the 15s clock running.
+  await page.getByRole('button', { name: 'Pause countdown' }).click();
 }
 
 async function useSky(page, touch, x, y, click = false) {
@@ -53,6 +55,7 @@ test('idle reading, selecting the opening, copy, contact and scrolling leave the
   const active = page.locator('#sky-game[data-active]');
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toHaveCount(0);
   await page.clock.fastForward(75_000);
+  await expect(page.getByRole('button', { name: 'Resume countdown' })).toBeVisible();
   await expect(active).toHaveCount(0);
   const help = page.getByRole('application', { name: 'Star game' });
   await help.focus();

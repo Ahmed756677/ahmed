@@ -161,12 +161,134 @@ a { color: inherit; }
 #sky-help:focus-visible { color: #e2e8f0; }
 #sky-keys, #sky-help:focus-visible #sky-instructions { display: none; }
 #sky-help:focus-visible #sky-keys { display: inline; }
+.journey-entry {
+  --dial-size: 3.05rem;
+  --starlight: #e1c58f;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.journey-link {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .24rem;
+  min-height: 44px;
+  color: #d4bd95;
+  text-decoration: none;
+  border-radius: .3rem;
+}
+
+.countdown-orbit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--dial-size);
+  height: var(--dial-size);
+  color: var(--starlight);
+}
+
+.countdown-orbit > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 1.45;
+  transform: rotate(-90deg);
+}
+
+.count-track { stroke: #726b5c; }
+.count-arc {
+  stroke: currentColor;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--remaining, 1));
+  stroke-linecap: round;
+}
+
+.countdown-orbit::after {
+  content: "";
+  position: absolute;
+  top: 1%;
+  left: 50%;
+  width: .3rem;
+  height: .3rem;
+  background: var(--starlight);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+#countdown-value {
+  font: 500 1.12rem/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #f3e4c8;
+}
+
+.countdown-title {
+  font-size: .78rem;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: .025em;
+}
+
+.journey-link:hover .countdown-title,
+.journey-link:has(.countdown-orbit[hidden]) .countdown-title {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+#countdown-toggle {
+  position: absolute;
+  inset-inline-start: calc(50% + var(--dial-size) / 2 + .1rem);
+  top: calc((var(--dial-size) - 44px) / 2);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #c2b499;
+  cursor: pointer;
+}
+
+#countdown-toggle:hover { color: #f3dfb8; background: #e9cf9a12; }
+#countdown-toggle svg { width: 1rem; height: 1rem; }
+.journey-entry[data-counting="false"] .count-arc { stroke: #aa9d89; }
+
+#owner-name {
+  margin: .65rem 0 .5rem;
+  font: 400 clamp(1.95rem, 4.5vw, 3rem)/1.1 Georgia, "Times New Roman", serif;
+  letter-spacing: -.035em;
+  color: #f5efe4;
+  text-wrap: balance;
+}
 
 @media (max-width: 30rem) {
   #card { padding: 1.8rem 1.15rem 1.3rem; }
+  .journey-entry { --dial-size: 2.7rem; }
+  #owner-name { margin-block: .45rem; }
 }
 @media (max-width: 22rem) {
   #main { padding: 1rem; }
   #card { padding-inline: .9rem; }
   .button { padding-inline: 1rem; }
+}
+@media (max-height: 27rem) {
+  #main { padding-block: .5rem; }
+  #card { padding-block: 1.15rem .75rem; }
+  .conditions { margin-top: .95rem; }
+}
+@media (max-height: 27rem) and (orientation: landscape) {
+  .journey-entry { --dial-size: 2.2rem; }
+  .journey-link { gap: .12rem; }
+  #card:has(.journey-entry) { padding-block: .65rem; }
+  #owner-name { margin: .2rem 0 .25rem; font-size: 1.8rem; }
+  #owner-name ~ .status-badge { margin-bottom: .35rem; padding-block: .08rem; }
+  #owner-name ~ .signature { font-size: 1.05rem; line-height: 1.35; }
+  #owner-name ~ .conditions { margin-top: .5rem; }
+  #owner-name ~ .contact-actions { margin-top: .65rem; }
+  #owner-name ~ #game-panel, #owner-name ~ .game-fallback { margin-top: .45rem; }
 }

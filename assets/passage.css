@@ -1,0 +1,50 @@
+/* The same star ends the sky animation and opens the oasis. */
+#sky-passage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+  touch-action: none;
+}
+.leaving-profile #card { animation: depart .64s cubic-bezier(.25,.55,.36,1) both; }
+@keyframes depart {
+  to { opacity: 0; transform: scale(.88) translateY(3%); filter: blur(6px); }
+}
+
+html[data-arrival] #loading {
+  background: #071426;
+  transition: opacity .78s ease-in-out;
+}
+html[data-arrival] #loading > :is(svg, strong) { display: none; }
+html[data-arrival] #loading::before,
+html[data-arrival] #loading::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+html[data-arrival] #loading::before {
+  width: 72px;
+  height: 72px;
+  background: radial-gradient(circle, #ffe3aa69 0%, #df9d4e24 28%, transparent 67%);
+}
+html[data-arrival] #loading::after {
+  width: 20px;
+  height: 28px;
+  background: #f7d69b;
+  clip-path: polygon(50% 0,57% 39%,84% 25%,64% 45%,100% 50%,64% 55%,84% 75%,57% 61%,50% 100%,43% 61%,16% 75%,36% 55%,0 50%,36% 45%,16% 25%,43% 39%);
+}
+html[data-arrival] #load-state {
+  position: absolute;
+  inset: calc(50% + 35px) 1rem auto;
+  animation: reveal .5s 1.15s both;
+}
+html[data-arrival] #load-state:has(a) { animation: none; }
+html[data-arrival] #hud:not([hidden]) { animation: reveal .8s .48s backwards; }
+@keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-arrival] #loading { transition: none; }
+  html[data-arrival] #hud:not([hidden]), html[data-arrival] #load-state, .leaving-profile #card { animation: none; }
+}

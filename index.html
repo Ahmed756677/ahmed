@@ -16,9 +16,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://ahmedabdullah.sa/">
   <link rel="icon" href="./assets/compass.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./assets/site.css">
+  <link rel="stylesheet" href="./assets/site.css?v=suhail">
+  <link rel="stylesheet" href="./assets/passage.css">
   <link rel="stylesheet" href="./assets/sky-game.css">
-  <script type="module" src="./assets/home.js"></script>
+  <script type="module" src="./assets/home.js?v=suhail"></script>
 </head>
 <body>
   <div id="sky-game"></div>
@@ -26,6 +27,24 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <main id="main">
       <section id="card" aria-labelledby="signature">
+        <div class="journey-entry">
+          <a class="journey-link" href="./journey/">
+            <span class="countdown-orbit" hidden>
+              <svg viewBox="0 0 56 56" aria-hidden="true">
+                <circle class="count-track" cx="28" cy="28" r="25"/>
+                <circle class="count-arc" cx="28" cy="28" r="25" pathLength="1"/>
+              </svg>
+              <span id="countdown-value" role="timer" aria-live="off">15</span>
+            </span>
+            <span class="countdown-title">Explore Saudi Arabia</span>
+          </a>
+          <button id="countdown-toggle" type="button" aria-label="Pause countdown" hidden>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M4 2h2.6v12H4zM9.4 2H12v12H9.4z"/>
+            </svg>
+          </button>
+        </div>
+        <p id="owner-name">Ahmed Abdullah</p>
         <p class="status-badge">
           <span class="status-dot" aria-hidden="true"></span>
           <span>Status</span>
