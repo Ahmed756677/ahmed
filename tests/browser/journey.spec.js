@@ -159,8 +159,15 @@ test('Asir launches a playable night flight and a manual Al Ahsa landing', async
   if (phone) {
     await press([await fingerOn(stick,0,.5,.1)]);
   } else {
-    await page.locator('#journey-walk').click();
+    const follow = page.locator('#journey-walk');
+    await follow.click();
     await page.locator('#journey-action').click({timeout:11000});
+    // Claiming a landmark gives control back to the player. Take the trail
+    // again to reach the Asir overlook and trigger the actual takeoff.
+    await expect(page.locator('#journey-stars')).toHaveAccessibleName('8 of 8 stars collected');
+    await expect(follow).toHaveAttribute('aria-pressed','false');
+    await follow.click();
+    await expect(follow).toHaveAttribute('aria-pressed','true');
   }
   await expect(page.locator('#hud')).toHaveClass(/in-flight/,{timeout:22000});
   if (phone) await press([]);
