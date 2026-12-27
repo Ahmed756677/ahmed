@@ -24,8 +24,8 @@ export function worldLabel(flying) {
     'Suhail. Fly with the falcon. A and D turn, W and S climb and dive. M opens the flight map.',
     'سهيل. حلّق مع الصقر. انعطف بمفتاحي A وD، واصعد أو انخفض بمفتاحي W وS. افتح خريطة الطيران بمفتاح M.'
   ) : text(
-    'Suhail. Ride a camel on land and sail by boat at sea. Use W A S D or the arrow keys to steer. E interacts and M opens the trail map.',
-    'سهيل. اركب الجمل على البر وأبحر بالقارب. استخدم الأسهم للتوجيه، ومفتاح E للتفاعل، ومفتاح M لفتح خريطة الدرب.'
+    'Suhail. Ride a camel on land and sail by boat at sea. Use W A S D or the arrow keys to steer. E interacts, J opens your quest journal and M opens the trail map.',
+    'سهيل. اركب الجمل على البر وأبحر بالقارب. استخدم الأسهم للتوجيه، ومفتاح E للتفاعل، وJ لدفتر المهام، وM لخريطة الدرب.'
   );
 }
 

@@ -1,0 +1,55 @@
+Suhail — surface sources
+In-game meshes, character articulation and effects are authored in this project.
+The peregrine plumage, camel coat, shemagh, leather, sadu and fictional traveller's facial surface were generated for Suhail using ImageGen.
+ImageGen also supplied the adobe wall, blue-hour sky (copper) and a texture atlas
+of date palm fibres, sandstone strata, limestone setts and weathered teak.
+The two keepsakes sheets contain 32 fictional object illustrations generated
+with ImageGen for the journal, in the reading order of the regions in stories.js.
+Swell is an original directional wave field. Plant cutouts are generated in
+scenery.js and groves.js. All quest objects and puzzles were created for Suhail.
+Poly Haven textures and panoramas are CC0. Source files were encoded to WebP for local use.
+https://polyhaven.com/license
+https://polyhaven.com/a/aerial_rocks_02                    basalt
+https://polyhaven.com/a/rocky_trail                        trail
+https://polyhaven.com/a/coast_sand_02                      sand
+https://polyhaven.com/a/rough_plaster_broken               plaster
+https://polyhaven.com/a/wood_table_001                     timber
+https://polyhaven.com/a/palm_bark                          palm
+https://polyhaven.com/a/brown_mud_dry                      earth
+https://polyhaven.com/a/qwantani_dusk_2_puresky            afterglow
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky daylight
+https://polyhaven.com/a/moonless_golf                      starlight
+
+Regional materials and elevations
+Saddlework, masonry and footing are original ImageGen albedo atlases made
+for this build. They cover coat, leather, shemagh, Sadu, earthen render,
+lime plaster, slate, limestone, beaten earth, gravel, grass and coral sand.
+The cloud field, weathering, occlusion and all geography shaders are procedural.
+The shaded maps and terrain fields in relief-data.js are sampled and
+rescaled for gameplay, with 3D art, shoreline and road adjustments.
+
+Mapzen Terrain Tiles, accessed 26 December 2026 via AWS Open Data.
+Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.
+Data catalogue and full provider attribution
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+https://github.com/tilezen/joerd/blob/master/docs/formats.md
+
+Highland, wadi and town surface detail
+The erosion vector atlas is packed by scripts/build-weathering.js from
+the following Poly Haven CC0 surveys (albedo, displacement, OpenGL normals,
+and occlusion). Terrain and town meshes, lighting and camera are native 3D.
+https://polyhaven.com/a/rock_face                       exposed granite detail
+https://polyhaven.com/a/cliff_side                      sandstone beds
+https://polyhaven.com/a/plastered_stone_wall            flaked lime and render
+https://polyhaven.com/a/dry_ground_01                   crust and dried runoff
+The fine ground surveys in relief-data.js are resampled at 385 by 385
+for Najd, Hail, AlUla and Asir using the Mapzen sources above.
+
+Moonlight in flight
+moonlight.webp is an original lighting data map generated offline by
+scripts/build-moonlight.js from the flight meshes and the same resampled
+terrain above. It stores clearance to the moon ray, the terrain under
+settlements and local enclosure. The player, aircraft controls, camera
+and animations remain independent of this map.

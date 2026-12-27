@@ -58,8 +58,9 @@ test('Suhail selects the browser language and offers eight destinations without 
   await page.locator('.settings-dialog .sheet-close').click();
   await page.locator('#journey-map').click();
   await expect(page.locator('.atlas-list button')).toHaveCount(8);
-  await expect(page.locator('[data-place="eastern"]')).toHaveAccessibleName(phone ? 'الشرقية' : 'Eastern Province');
-  await expect(page.locator('[data-place="hail"]')).toHaveAccessibleName(phone ? 'حائل' : 'Hail');
+  const undiscovered = phone ? '، الاكتشافات ٠ من ٤' : ', 0 of 4 discoveries';
+  await expect(page.locator('[data-place="eastern"]')).toHaveAccessibleName((phone ? 'الشرقية' : 'Eastern Province') + undiscovered);
+  await expect(page.locator('[data-place="hail"]')).toHaveAccessibleName((phone ? 'حائل' : 'Hail') + undiscovered);
   await page.locator('[data-place="sea"]').click();
   await expect(page.locator('#journey-run')).toBeHidden();
   await page.locator('#journey-map').click();

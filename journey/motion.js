@@ -1,7 +1,8 @@
-import { clamp, pathX, terrainY, canalX, pointFor, firstStep, lastStep, regionAt, isBoating, spacing, places, gulfCenter, smooth } from './places.js';
+import { clamp, pathX, terrainY, canalX, pointFor, firstStep, lastStep, regionAt, isBoating, spacing, places, gulfCenter, seaStart, seaEnd, smooth } from './places.js';
 
 export function canStand(x, s, blocks, margin = .28) {
   if (s < firstStep || s > lastStep || Math.abs(x)>40) return false;
+  if (Math.min(Math.abs(s-seaStart),Math.abs(s-seaEnd))<.48 && Math.abs(x)>2.85-margin) return false;
   if (x > 6.05 - margin && Math.abs(s-gulfCenter) < 68+margin) return false;
   if (s>-47 && s<50 && Math.abs(x-canalX(s))<1.98 &&
       ![1.5,-27,31].some(bridge=>Math.abs(bridge-s)<.82)) return false;
@@ -79,7 +80,7 @@ export function move(state,input,blocks,dt) {
     state.auto=false;
     const cos=Math.cos(state.yaw),sin=Math.sin(state.yaw);
     [dx,ds]=[dx*cos+ds*sin,ds*cos-dx*sin];
-  } else if(state.auto) {
+  } else if(state.auto && !state.target) {
     const ahead=pathX(state.s+3);
     dx=clamp((ahead-state.x)*.52,-1.85,1.85);
     ds=1;
@@ -113,11 +114,11 @@ export function move(state,input,blocks,dt) {
   state.heading+=turn;
   // A relaxed manual pace, with a little extra speed on long guided sections.
   let rate=state.boating?7.9:input.fast?6.45:state.auto?4.6:3.35;
-  if(state.auto && state.nextStop>=0) {
+  if(state.auto && !state.target && state.nextStop>=0) {
     const until=pointFor(state.nextStop).s-state.s;
     rate=Math.min(rate,Math.max(.6,(until-.65)*1.7));
   }
-  if(state.auto) rate=Math.min(rate,Math.max(.8,(overlookAt-state.s)*1.85));
+  if(state.auto && !state.target) rate=Math.min(rate,Math.max(.8,(overlookAt-state.s)*1.85));
   if(state.target) rate=Math.min(rate,Math.max(.3,(length-.13)*3.25));
   const facing=smooth(.05,.99,Math.cos(error-turn));
   const desired=steering ? rate*Math.min(1,state.target?1:length)*facing : 0;
@@ -149,7 +150,7 @@ export function move(state,input,blocks,dt) {
   state.boating=isBoating(state.s);
   const goal=pointFor(state.index);
   state.distance=Math.hypot(state.x-goal.x,state.s-goal.s);
-  if(state.auto && state.nextStop===state.index && state.s>=goal.s-.95 && state.distance<3.45) {
+  if(state.auto && !state.target && state.nextStop===state.index && state.s>=goal.s-.95 && state.distance<3.45) {
     state.auto=false;
     state.speed=0;
     state.guidedArrival=true;
