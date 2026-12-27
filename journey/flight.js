@@ -1,4 +1,8 @@
-// Compressed, hand-drawn flight chart. x is east, s is north (Three's -Z).
+import { activePilot } from './experience.js';
+
+import { airRelief } from './topography.js';
+
+// Compressed flight chart. x is east, s is north (Three's -Z).
 // These are game units, not geographic coordinates or navigational data.
 const stops = [
   ['asir',    -85, -340,  0, 'Asir',             'عسير'],
@@ -24,34 +28,14 @@ export const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
 const ease = t => t * t * (3 - 2 * t);
 const lerp = (a, b, k) => a + (b - a) * k;
 const damp = (value, goal, k, dt) => lerp(value, goal, 1 - Math.exp(-k * dt));
-const west = [[-900, 120], [-490, -63], [-427, -94], [-360, -106], [-254, -182],
-  [-196, -194], [-160, -237], [-70, -268], [17, -327], [129, -412], [202, -486], [296, -506], [900, -490]];
-const east = [[-900, 790], [-50, 660], [51, 405], [100, 385], [149, 347],
-  [195, 318], [244, 235], [305, 219], [380, 378], [900, 515]];
-
-function shoreAt(points, s) {
-  for (let i = 1; i < points.length; i++) {
-    const [start, a] = points[i - 1], [end, b] = points[i];
-    if (s <= end) return lerp(a, b, clamp((s - start) / (end - start), 0, 1));
-  }
-  return points.at(-1)[1];
-}
-
-// A shared surface for the low-poly mesh, flight envelope and illustrated view.
-// West-coast escarpment, inland rocky ridges, eastern dunes and two level perches.
-export function groundHeight(x, s) {
-  const coast = shoreAt(west, s) + Math.sin(s * .19) * 1.6 + Math.cos(s * .052) * 2.4;
-  const distance = Math.min(x - coast, shoreAt(east, s) + Math.cos(s * .14) * 2 - x);
-  if (distance < 0) return Math.max(-6, distance * .44);
-  const ridge = Math.exp(-(((x - coast - 47) / 44) ** 2));
-  const rock = Math.sin(x * .093 + s * .045) * Math.cos(s * .15) + Math.cos(x * .24 - s * .067) * .42;
-  const dunes = Math.sin(.09 * x + .05 * s + Math.sin(.027 * s) * 2) * .88;
-  const interior = 3.6 + dunes + (1 + Math.sin(s * .022 + x * .031)) * (1.6 + rock);
-  const y = (interior + ridge * (12.5 + rock * 6.7)) * ease(clamp(distance / 18, 0, 1));
-  const launch = (x + 85) ** 2 + (s + 340) ** 2;
-  if (launch < 38 ** 2) return lerp(23, y, ease(clamp((Math.sqrt(launch) - 11) / 27, 0, 1)));
-  const oasis = (x - 305) ** 2 + (s - 81) ** 2;
-  if (oasis < 50 ** 2) return lerp(3, y, ease(clamp((Math.sqrt(oasis) - 25) / 25, 0, 1)));
+// Keep the highland launch shelf and the receiving glove stable on level
+// ground. Everywhere else the terrain is sampled from a shared height field.
+export function groundHeight(x,s) {
+  const y=airRelief(x,s);
+  const launch=(x+85)**2+(s+340)**2;
+  if(launch<33**2)return lerp(23,y,ease(clamp((Math.sqrt(launch)-10)/23,0,1)));
+  const oasis=(x-305)**2+(s-81)**2;
+  if(oasis<44**2)return lerp(3,y,ease(clamp((Math.sqrt(oasis)-23)/21,0,1)));
   return y;
 }
 
@@ -88,7 +72,7 @@ export function createFlight(offset = 0, { airborne = false } = {}) {
   const f = {
     phase: 'takeoff', progress: 0, time: 0, x, s, y: start.y, heading,
     pitch: 0, bank: 0, speed: 0, climb: 0, boost: false, brake: false, assist: false,
-    target: 1, view: 0, lookX: 0, lookY: 0, lookDelay: 0
+    wingCycle:.12, wingPower:0, target: 1, view: 0, lookX: 0, lookY: 0, lookDelay: 0
   };
   // A visit from space joins the route in the air. The overlook still has
   // its own on-deck takeoff and always starts before the first beacon.
@@ -106,6 +90,7 @@ export function createFlight(offset = 0, { airborne = false } = {}) {
 export function requestLanding(f) {
   if (f.phase !== 'flying' || f.landingHint !== 'ready') return false;
   f.phase = 'landing';
+  f.assist = false;
   f.progress = 0;
   f.boost = f.brake = false;
   f.approach = { x: f.x, s: f.s, y: f.y, heading: f.heading, speed: f.speed };
@@ -136,7 +121,16 @@ function settle(f, dt) {
 // All renderers share this fixed-substep simulation. There is no timed destination
 // advance: even with steering assistance a beacon is awarded only on a physical pass.
 export function fly(f, input, dt) {
+  if(f.phase==='perched')return;
   f.time += dt;
+  const direct=activePilot(input);
+  if(direct)f.assist=false;
+  const stroke = (f.time+.5)%8.9;
+  const glide=ease(clamp(stroke/.6,0,1))*(1-ease(clamp((stroke-2.1)/1.05,0,1)));
+  const power=f.phase==='landing'?.7-.4*f.progress:f.phase==='takeoff'?.97:
+    input.brake?.24:input.boost?.87:Math.max(.03+.64*glide,clamp(f.climb/15,0,.75));
+  f.wingPower=lerp(f.wingPower,power,1-Math.exp(-dt*7));
+  f.wingCycle+=dt*(input.boost?1.85:f.phase==='takeoff'?1.74:1.22+.19*f.speed/43);
   if (f.lookDelay > 0) f.lookDelay -= dt;
   else {
     f.lookX = damp(f.lookX, 0, 3, dt);
@@ -158,7 +152,7 @@ export function fly(f, input, dt) {
   const final = f.target === last;
   const guide = f.assist && !(final && f.distance < 10);
   const headingError = guide ? f.bearing : 0;
-  let steer = input.turn || clamp(headingError * 1.6, -1, 1);
+  let steer = (direct && input.turn) || clamp(headingError * 1.6, -1, 1);
   // The horizon extends beyond the playable chart. Turn back softly at the rim.
   const rim = Math.max(Math.abs(f.x), Math.abs(f.s));
   if (rim > 515) {
@@ -176,8 +170,9 @@ export function fly(f, input, dt) {
   f.heading = wrapAngle(f.heading + f.bank * (2.33 - f.speed * .015) * dt);
 
   const goalHeight = final ? destination.ground + 15 : route[f.target].y;
-  const vertical = input.lift || (f.assist ? clamp((goalHeight - f.y) * .085, -1, 1) : 0);
+  const vertical = (direct && input.lift) || (f.assist ? clamp((goalHeight - f.y) * .085, -1, 1) : 0);
   f.climb = damp(f.climb, vertical * (f.boost ? 23 : 16), 4.9, dt);
+  const fromX=f.x,fromS=f.s;
   const forward = f.speed * dt * Math.cos(f.pitch);
   f.x += Math.sin(f.heading) * forward;
   f.s += Math.cos(f.heading) * forward;
@@ -190,10 +185,16 @@ export function fly(f, input, dt) {
   f.pitch = damp(f.pitch, clamp(Math.atan2(rise, Math.max(f.speed, 17)), -.67, .6), 6, dt);
   navigate(f);
 
-  // Cross the plane of the ring. A close off-centre pass counts at its
-  // nearest point, so the hoop stays in view until the rider reaches it.
-  const inGate = (f.distance / gateRadius) ** 2 + (f.altitudeDelta / gateHeight) ** 2 <= 1;
-  if (!final && inGate && (f.distance <= 1.2 || Math.abs(f.bearing) >= Math.PI / 2)) {
+  if(final || forward<1e-6)return;
+  // Count a pass only when the closest point on this actual motion segment
+  // lies in the opening. Turning on the spot cannot trip a neighbouring ring.
+  const gate=route[f.target];
+  const dx=f.x-fromX,ds=f.s-fromS;
+  const u=((gate.x-fromX)*dx+(gate.s-fromS)*ds)/(dx*dx+ds*ds);
+  if(u<0 || u>1)return;
+  const lateral=Math.hypot(gate.x-fromX-dx*u,gate.s-fromS-ds*u);
+  const verticalGap=gate.y-lerp(previous,f.y,u);
+  if ((lateral/gateRadius)**2+(verticalGap/gateHeight)**2<=1) {
     f.target++;
     navigate(f);
     return 'beacon';

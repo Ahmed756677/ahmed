@@ -1,4 +1,4 @@
-import { places, stops } from './places.js';
+import { places, stops, canalX } from './places.js';
 
 // Two filtered layers share one stereo noise recording made in memory. Brief
 // voices are scheduled against the audio clock, independent of the GPU rate.
@@ -81,12 +81,17 @@ function makeInstruments(ctx, noise) {
     spray.start(time, Math.random() * 3.5, length);
   }
 
-  function footfall(time, right, front, movement) {
+  function footfall(time, right, front, movement, wood) {
     // A padded impact and a faint scrape of sand, with a slightly brighter
     // second foot on each side. The thud dies away before the next stride.
     const pan = (right ? .21 : -.21) + (Math.random() - .5) * .064;
     const pitch = (.91 + .18 * Math.random()) * (front ? 1.16 : 1);
     const level = (.47 + .53 * movement) * (.86 + .22 * Math.random());
+    if(wood){
+      note(time,146*pitch,.083,.044*level,pan,111);
+      wash(time+.005,1320*pitch,.09,.047*level,pan);
+      return;
+    }
     wash(time, 245 * pitch, .137, .037 * level, pan);
     wash(time + .013, 835 * pitch, .087, .011 * level, pan);
   }
@@ -97,7 +102,7 @@ function makeInstruments(ctx, noise) {
     note(time, frequency * 2.745, .52, volume * .16, pan);
   }
 
-  function call(index, time, night=0) {
+  function call(index, time, night=0, fire=1) {
     const pan = Math.random() * 1.64 - .82;
     const pitch = .88 + Math.random() * .24;
     if (night>.5 && index!==stops.najd && index!==stops.alula) {
@@ -125,7 +130,7 @@ function makeInstruments(ctx, noise) {
     } else if (index === stops.najd) {
       // Random groups of tiny crackles around the campfire.
       for (let i = 0; i < 6; i++) {
-        wash(time + Math.random() * 1.4, 1200 + Math.random() * 3200, .024 + .088 * Math.random(), .064, pan);
+        wash(time + Math.random() * 1.2, 1200 + Math.random() * 3200, .024 + .088 * Math.random(), .064*fire, pan);
       }
     } else if (index === stops.hail) {
       note(time, 1620 * pitch, .29, .012, pan, 2020 * pitch);
@@ -171,7 +176,7 @@ function makeInstruments(ctx, noise) {
     for (const source of loops) source.stop();
   }
   mix.gain.setTargetAtTime(.53, ctx.currentTime, .21);
-  return { stop, air: breeze(.74), leaves: breeze(1.03), call, wash, footfall, chime };
+  return { stop, air: breeze(.74), leaves: breeze(1.03), call, wash, footfall, chime, bell };
 }
 
 export function createSoundscape() {
@@ -180,7 +185,7 @@ export function createSoundscape() {
   let enabled = supported, hidden = !!globalThis.document?.hidden;
   let ctx, noise, kit, pending, paused = false, attempted = false;
   let region = -1, nextMix = 0, nextCall = 0, nextWake = 0, wakeSide = 1;
-  let phase = NaN, lastFrame = 0;
+  let phase = NaN, lastFrame = 0, lastStroke = -1;
 
   function quiet() {
     kit?.stop();
@@ -230,6 +235,9 @@ export function createSoundscape() {
     try {
       if (!ctx || ctx.state === 'closed') {
         const current = ctx = new Context();
+        // Populate the wind buffer under the loading veil. Playback still
+        // waits for the browser's activation policy and the player's choice.
+        noise ??= makeNoise(ctx);
         current.onstatechange = () => {
           if (current !== ctx) return;
           if (ctx.state === 'running') listen();
@@ -283,22 +291,42 @@ export function createSoundscape() {
     chime(index, complete) {
       if (kit && ctx.state === 'running') kit.chime(index, complete);
     },
-    update(index, speed, boating, stridePhase, night=0, flight=null) {
+    cut() {
+      if(!kit)return;
+      quiet();
+      listen();
+    },
+    beacon() {
+      if(!kit || ctx.state!=='running')return;
+      kit.bell(ctx.currentTime+.012,914,.029,0);
+      kit.wash(ctx.currentTime,1920,.24,.036,-.1);
+    },
+    moor() {
+      if(!kit || ctx.state!=='running')return;
+      kit.wash(ctx.currentTime,242,.36,.098,.5);
+      kit.wash(ctx.currentTime+.15,926,.72,.054,-.32);
+    },
+    update(index, speed, boating, stridePhase, night=0, flight=null, fire=0, s=0, x=0) {
       if (!kit || ctx.state !== 'running') return;
       const t = ctx.currentTime;
       if (flight) {
         // Replace hoof sounds with passing air. The stereo rush follows a bank.
         phase = NaN;
+        const stroke=Math.floor(flight.wingCycle+.48);
+        if(stroke!==lastStroke && flight.wingPower>.18 && flight.phase!=='perched') {
+          kit.wash(t,460+flight.speed*5,.32,.087*flight.wingPower,-.72*flight.bank);
+          kit.wash(t+.035,1510,.22,.033*flight.wingPower,.42*flight.bank);
+        }
+        lastStroke=stroke;
         if (t < nextMix && region === -2) return;
         region = -2;
         nextMix = t + .085;
-        const wind = Math.min(1, flight.speed / 43);
+        const wind = Math.min(1, flight.speed / 45 + Math.max(0,-flight.pitch)*.45);
         kit.air(t, 315 + wind * 405, .043 + .072 * wind);
         kit.leaves(t, 1050 + 1210 * wind, .006 + .033 * wind);
-        if (t >= nextWake && !flight.brake) {
-          const beating = flight.boost || flight.phase !== 'flying';
-          kit.wash(t, 480 + wind * 165, .48, beating ? .063 : .031, -.68 * flight.bank);
-          nextWake = t + (beating ? .8 : 2.28);
+        if (t >= nextWake && (flight.phase==='perched' || flight.phase==='landing' && flight.progress>.55)) {
+          kit.wash(t,1190,.81,.035,-.59);
+          nextWake=t+.49;
         }
         return;
       }
@@ -310,7 +338,8 @@ export function createSoundscape() {
       if (index === region && phase > prev && phase - prev < .24 && t - lastFrame < .22) {
         const half = Math.floor(phase * 2), hind = half * .5;
         const front = phase >= hind + .11;
-        if (prev < hind + (front ? .11 : 0)) kit.footfall(t, half % 2 === 0, front, movement);
+        if (prev < hind + (front ? .11 : 0)) kit.footfall(t, half % 2 === 0, front, movement,
+          index===stops.ahsa && Math.abs(x-canalX(s))<2.79 && [1.5,-27,31].some(bridge=>Math.abs(bridge-s)<1.04));
       }
       lastFrame = t;
       if (t < nextMix && index === region) return;
@@ -323,7 +352,7 @@ export function createSoundscape() {
       kit.air(t, airHz * (.78 + .22 * breeze), airGain * breeze);
       kit.leaves(t, highHz * (.85 + .19 * swell), highGain * (swell + (boating ? movement * .68 : .07)));
       if (t >= nextCall) {
-        kit.call(region, t + .028, night);
+        if(region!==stops.najd || fire>0)kit.call(region, t + .028, night,fire);
         nextCall = t + gap * (.7 + .65 * Math.random());
       }
       if (boating && movement > .065 && t >= nextWake) {
