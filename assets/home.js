@@ -15,10 +15,6 @@ copy.addEventListener('click', async () => {
 });
 
 // These enhancements start independently so a failure cannot disable contact.
-import('./entry.js?v=flight').then(({ initEntry }) => initEntry()).catch(() => {
-  // The regular link still works without the animated entrance.
-  document.querySelector('.journey-entry')?.removeAttribute('data-counting');
-});
 import('./local-conditions.js').then(({ initLocalConditions }) => initLocalConditions()).catch(() => {
   const clock = document.querySelector('#local-time');
   const label = document.querySelector('#local-place');

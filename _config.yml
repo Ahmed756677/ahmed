@@ -1,5 +1,11 @@
 # The existing branch-root Pages build serves the public HTML directly.
 exclude:
+  # Keep Suhail in the repository, outside the published Pages site.
+  - journey/
+  - assets/entry.js
+  - assets/passage.css
+  - assets/sky-passage.js
+  - assets/orbit.js
   - AGENTS.md
   - SITE_PLAN.md
   - README.md

@@ -2,9 +2,13 @@
 export const publicFiles = [
   'CNAME', 'index.html', '404.html',
   'assets/site.css', 'assets/home.js', 'assets/clipboard.js',
-  'assets/entry.js', 'assets/passage.css', 'assets/sky-passage.js', 'assets/orbit.js',
   'assets/sky-game.js', 'assets/sky-game.css', 'assets/local-conditions.js',
   'assets/compass.svg', 'assets/constellation-card.png',
+];
+
+// Keep local development of the archived game separate from release builds.
+export const journeyFiles = [
+  'assets/passage.css',
   'journey/index.html', 'journey/ui.css', 'journey/ui.js', 'journey/game.js',
   'journey/places.js', 'journey/language.js', 'journey/motion.js', 'journey/world.js', 'journey/paper.js',
   'journey/relief-data.js', 'journey/topography.js', 'journey/weathering.js', 'journey/horizon.js',

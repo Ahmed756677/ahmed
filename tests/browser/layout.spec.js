@@ -6,7 +6,7 @@ import { publicFiles } from '../../scripts/public-files.js';
 async function expectCenteredCard(page) {
   const card = page.locator('#card');
   await expect(card).toHaveCount(1);
-  const elements = ['.journey-entry', '#owner-name', '.status-badge', 'h1', '#local-conditions', '#contactBtn', '#copyBtn', '#sky-help'];
+  const elements = ['#owner-name', '.status-badge', 'h1', '#local-conditions', '#contactBtn', '#copyBtn', '#sky-help'];
   for (const selector of elements) await expect(card.locator(selector)).toBeVisible();
 
   const geometry = await card.evaluate((node, selectors) => {
@@ -40,6 +40,8 @@ test('static package, missing page and deep 404 recovery at root and subpath', a
     for (const file of publicFiles) expect((await request.get(prefix + '/' + file)).status(), file).toBe(200);
     expect((await (await request.get(prefix + '/CNAME')).text()).trim()).toBe('ahmedabdullah.sa');
     const missing = ['SITE_PLAN.md', 'AGENTS.md', '.codex/config.toml', 'package.json', 'missing/deep/page',
+      'journey', 'journey/', 'journey/index.html', 'journey/game.js', 'journey/materials/erosion.webp',
+      'assets/entry.js', 'assets/sky-passage.js', 'assets/passage.css', 'assets/orbit.js',
       'quotes', 'quotes/', 'quotes/index.html', 'quotes/?q=emerson-trust-thyself', 'data/quotes.json', 'assets/quotes.js'];
     for (const file of missing) {
       const response = await request.get(prefix + '/' + file, { maxRedirects: 0 });
@@ -66,7 +68,7 @@ test('portrait, landscape, tablet and narrow phone reflow; keyboard entry and sc
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
-  for (const selector of ['.journey-link', '#countdown-toggle', '#weather-credit', '#contactBtn', '#copyBtn', '#sky-help']) {
+  for (const selector of ['#weather-credit', '#contactBtn', '#copyBtn', '#sky-help']) {
     await page.keyboard.press('Tab');
     await expect(page.locator(selector)).toBeFocused();
   }

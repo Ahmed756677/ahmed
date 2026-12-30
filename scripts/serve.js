@@ -2,7 +2,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { publicFiles } from './public-files.js';
+import { publicFiles, journeyFiles } from './public-files.js';
 
 const options = process.argv.slice(2);
 const option = (name, fallback) => options.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
@@ -11,6 +11,9 @@ const port = Number(option('port', '4173'));
 const mount = option('mount', '').replace(/\/$/, '');
 if (mount && !/^\/[a-z0-9/-]+$/i.test(mount)) throw new Error('Invalid mount path');
 const allowed = new Set(publicFiles);
+if (options.includes('--source') && options.includes('--with-journey')) {
+  for (const file of journeyFiles) allowed.add(file);
+}
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
 http.createServer(async (req, res) => {
@@ -18,7 +21,7 @@ http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     const route = decodeURIComponent(url.pathname);
-    if (route === mount || route === mount + '/journey') {
+    if (route === mount || (route === mount + '/journey' && allowed.has('journey/index.html'))) {
       res.writeHead(301, { Location: route + '/' + url.search }).end();
       return;
     }
